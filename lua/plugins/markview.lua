@@ -137,6 +137,42 @@ local horizontal_rules = {
   }
 }
 
+local function render_math_subscript(namespace, buffer, item)
+  local renderer = require("markview.renderers.latex")
+
+  if item.preview then
+    renderer.subscript(buffer, item)
+    return
+  end
+
+  local range = item.range
+  local opening_width = item.parenthesis and 2 or 1
+
+  vim.api.nvim_buf_set_extmark(buffer, namespace, range.row_start, range.col_start, {
+    end_col = range.col_start + opening_width,
+    conceal = "",
+    virt_text_pos = "inline",
+    virt_text = { { "[", "MarkviewMathSubscript" } },
+    hl_mode = "combine"
+  })
+
+  if item.parenthesis then
+    vim.api.nvim_buf_set_extmark(buffer, namespace, range.row_end, range.col_end - 1, {
+      end_col = range.col_end,
+      conceal = "",
+      virt_text_pos = "inline",
+      virt_text = { { "]", "MarkviewMathSubscript" } },
+      hl_mode = "combine"
+    })
+  end
+
+  vim.api.nvim_buf_set_extmark(buffer, namespace, range.row_start, range.col_start, {
+    end_row = range.row_end,
+    end_col = range.col_end,
+    hl_group = "MarkviewMathSubscript"
+  })
+end
+
 local opts = {
   experimental = {
     check_rtp_message = false,
@@ -177,6 +213,7 @@ local opts = {
       enable = true,
       border_hl = "MarkviewCode",
       info_hl = "MarkviewCodeInfo",
+      label_hl = "MarkviewCodeInfo",
       label_direction = "right",
       min_width = 40,
       pad_amount = 2,
@@ -195,6 +232,36 @@ local opts = {
     reference_definitions = {}
   },
   markdown_inline = {},
+  latex = {
+    commands = {
+      lim = {
+        on_command = {
+          conceal = "",
+          virt_text_pos = "inline",
+          virt_text = { { "lim", "MarkviewMathOperator" } },
+          hl_mode = "combine"
+        }
+      }
+    },
+    fonts = {
+      default = {
+        enable = true,
+        hl = "MarkviewMath"
+      }
+    },
+    subscripts = {
+      hl = "MarkviewMathSubscript"
+    },
+    superscripts = {
+      hl = "MarkviewMathSuperscript"
+    },
+    symbols = {
+      hl = "MarkviewMathSymbol"
+    }
+  },
+  renderers = {
+    latex_subscript = render_math_subscript
+  },
   -- Highlight groups to use
   -- "dynamic" | "light" | "dark"
   highlight_groups = "dynamic",
