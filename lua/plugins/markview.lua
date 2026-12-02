@@ -173,6 +173,44 @@ local function render_math_subscript(namespace, buffer, item)
   })
 end
 
+--- Builds an extmark that hides a `{` or `}` brace and shows `text` in its place.
+local function frac_brace(text, col_key)
+  return function(item)
+    return {
+      end_col = col_key == "start" and item.range[2] + 1 or item.range[4],
+      conceal = "",
+      virt_text_pos = "inline",
+      virt_text = { { text, text == "/" and "@keyword.function" or "@punctuation.bracket" } },
+      hl_mode = "combine"
+    }
+  end
+end
+
+local function brace_end_offset(range)
+  return { range[1], range[2], range[3], range[4] - 1 }
+end
+
+-- Render \frac{a}{b} as (a/b) so each fraction reads as a single unit,
+-- instead of the default (a) ÷ (b), which looks like a chain of operations.
+local frac = {
+  condition = function(item)
+    return #item.args == 2
+  end,
+  on_command = { conceal = "" },
+  on_args = {
+    {
+      on_before = frac_brace("(", "start"),
+      after_offset = brace_end_offset,
+      on_after = frac_brace("/", "end")
+    },
+    {
+      on_before = frac_brace("", "start"),
+      after_offset = brace_end_offset,
+      on_after = frac_brace(")", "end")
+    }
+  }
+}
+
 local opts = {
   experimental = {
     check_rtp_message = false,
@@ -234,6 +272,7 @@ local opts = {
   markdown_inline = {},
   latex = {
     commands = {
+      frac = frac,
       lim = {
         on_command = {
           conceal = "",
