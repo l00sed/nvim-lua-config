@@ -38,6 +38,16 @@ return {
     end
   },
 
+  -- Inline images in Markdown (Kitty graphics protocol; works in Ghostty + tmux passthrough)
+  {
+    "3rd/image.nvim",
+    build = false, -- skip building the magick rock; we use the magick_cli processor
+    lazy = false, -- must be loaded before opening *.png files for hijack_file_patterns to work
+    config = function()
+      require('plugins.image')
+    end
+  },
+
   {
     "nvimtools/none-ls.nvim",
     dependencies = "nvimtools/none-ls-extras.nvim",
@@ -399,6 +409,7 @@ return {
   {
     -- Fork of thgrund/tidal.nvim; upstream is the `upstream` remote in ~/projects/tidal-events.nvim
     "l00sed/tidal-events.nvim",
+    branch = "main",
     dev = true,
     ft = { "tidal" },
     cmd = { "TidalLaunch", "TidalQuit" },

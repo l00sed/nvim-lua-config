@@ -203,7 +203,7 @@ cmp.setup({
     --{ name = 'copilot', group_index = 2 },
     --{ name = 'minuet' },
     { name = 'tidal' },
-    { name = 'tidal_samples' },
+    { name = 'tidal_samples', option = { dirt_samples = vim.env.HOME .. '/.samples' } },
     { name = 'nvim_lua' },
     { name = 'path'     },
     { name = 'buffer'   },

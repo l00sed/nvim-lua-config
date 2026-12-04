@@ -70,8 +70,18 @@ map({ "n" }, '<leader>c', '<Cmd>BufferClose<CR>', { silent = true, desc = 'Close
 -- -- Navigate buffers
 map({ "n" }, '<leader>gt', '<Cmd>BufferPrev<CR>', { silent = true, desc = 'Focus buffer on prev tab' })
 map({ "n" }, '<leader>gT', '<Cmd>BufferNext<CR>', { silent = true, desc = 'Focus buffer on next tab' })
-map({ "n" }, '<A-,>', '<Cmd>BufferPrev<CR>', { silent = true, desc = 'Focus buffer on prev tab' })
-map({ "n" }, '<A-.>', '<Cmd>BufferNext<CR>', { silent = true, desc = 'Focus buffer on next tab' })
+-- Falls through to tmux window cycling when there's only one tab to cycle
+local function tab_or_tmux_window(cmd, dir)
+  return function()
+    if #vim.fn.getbufinfo({ buflisted = 1 }) > 1 then
+      vim.cmd(cmd)
+    elseif vim.env.TMUX then
+      vim.fn.system({ 'tmux', dir .. '-window' })
+    end
+  end
+end
+map({ "n" }, '<A-,>', tab_or_tmux_window('BufferPrev', 'previous'), { silent = true, desc = 'Focus prev tab (or tmux window)' })
+map({ "n" }, '<A-.>', tab_or_tmux_window('BufferNext', 'next'), { silent = true, desc = 'Focus next tab (or tmux window)' })
 -- Telescope
 map({ "n" }, '<leader>ff', "<Cmd>Telescope find_files<CR>", { silent = true, desc = "Telescope, find files" })
 map({ "n" }, '<leader>fhf', "<Cmd>Telescope find_files hidden=true<CR>", { silent = true, desc = "Telescope, find files (hidden)" })
